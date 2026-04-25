@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <title>Kotak Pilihan Ajaib</title>
+    <style>
+        body { background: linear-gradient(135deg, #a5f3fc, #fef08a); font-family: 'Comic Sans MS', cursive; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        #container { background: white; padding: 50px; border-radius: 40px; border: 10px solid #fff; box-shadow: 0 20px 40px rgba(0,0,0,0.1); text-align: center; width: 80%; max-width: 600px; }
+        
+        .btn-group { display: flex; flex-direction: column; gap: 20px; margin-top: 30px; }
+        .btn { padding: 30px; font-size: 28px; border-radius: 25px; border: none; cursor: pointer; color: white; font-weight: bold; transition: 0.3s; box-shadow: 0 10px #ccc; }
+        .btn:active { transform: translateY(5px); box-shadow: none; }
+        
+        #dadu { background-color: #3b82f6; } /* Biru */
+        #rehat { background-color: #eab308; } /* Kuning */
+        #bantu { background-color: #22c55e; } /* Hijau */
+        
+        #display-area { margin-top: 30px; font-size: 32px; font-weight: bold; height: 100px; color: #4b5563; }
+        #timer { font-size: 60px; color: #d97706; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="container">
+    <h1>Pilih Ajaib Anda!</h1>
+    <div id="btn-container" class="btn-group">
+        <button id="dadu" class="btn" onclick="pilih('dadu')">🎲 Baling Dadu Lagi!</button>
+        <button id="rehat" class="btn" onclick="pilih('rehat')">⏰ Rehat 5 Minit</button>
+        <button id="bantu" class="btn" onclick="pilih('bantu')">❤️ Bantu Rakan!</button>
+    </div>
+    <div id="display-area"></div>
+</div>
+
+<script>
+    function pilih(jenis) {
+        const display = document.getElementById('display-area');
+        const btnContainer = document.getElementById('btn-container');
+        
+        if (jenis === 'dadu') {
+            display.innerHTML = "🎲 Baling Dadu...<br>Tahniah, boleh jalan lagi!";
+        } 
+        else if (jenis === 'bantu') {
+            display.innerHTML = "❤️ Hebatnya awak!<br>Anda seorang yang sangat baik hati.";
+        }
+        else if (jenis === 'rehat') {
+            btnContainer.classList.add('hidden');
+            let minit = 5; // ANDA BOLEH UBAH MASA DI SINI
+            let saat = 0;
+            
+            let timerInterval = setInterval(() => {
+                if (saat === 0) {
+                    if (minit === 0) {
+                        clearInterval(timerInterval);
+                        display.innerHTML = "Masa rehat tamat! Jom sambung!";
+                        btnContainer.classList.remove('hidden');
+                        return;
+                    }
+                    minit--;
+                    saat = 59;
+                } else {
+                    saat--;
+                }
+                display.innerHTML = `Rehat: <span id="timer">${minit}:${saat < 10 ? '0'+saat : saat}</span>`;
+            }, 1000);
+        }
+    }
+</script>
+
+</body>
+</html>

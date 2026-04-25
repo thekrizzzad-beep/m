@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <title>Detektif Bunyi Geluncuran</title>
+    <style>
+        body { 
+            background-color: #e3f2fd; /* Biru lembut */
+            font-family: 'Comic Sans MS', cursive; 
+            display: flex; justify-content: center; align-items: center; 
+            height: 100vh; margin: 0; 
+        }
+        #game-box { 
+            background: white; padding: 40px; border-radius: 40px; 
+            border: 8px solid #90caf9; width: 80%; max-width: 700px; 
+            text-align: center; box-shadow: 0 15px 30px rgba(0,0,0,0.1); 
+        }
+        #score { font-size: 28px; font-weight: bold; color: #1976d2; text-align: right; }
+        .letter-btn { 
+            display: inline-block; padding: 25px 30px; margin: 8px; 
+            font-size: 60px; border-radius: 50%; /* Bentuk bulat */
+            border: 4px solid #bbdefb; cursor: pointer; 
+            background: #ffffff; transition: 0.3s; 
+        }
+        /* Apabila dipilih (dibulat/diwarna) */
+        .selected { background-color: #b3e5fc !important; border-color: #03a9f4 !important; }
+        .shake { animation: shake 0.3s; background: #ffcdd2 !important; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+        #message { font-size: 26px; font-weight: bold; margin: 20px 0; height: 40px; color: #555; }
+        .hidden { display: none; }
+        .btn-main { background: #64b5f6; padding: 20px 40px; border-radius: 20px; border: none; font-size: 24px; cursor: pointer; color: white; }
+    </style>
+</head>
+<body>
+
+<div id="game-box">
+    <div id="score">SKOR: 0</div>
+    <div id="game-ui">
+        <h1>Taman Bunyi Geluncuran!</h1>
+        <p>Bulatkan 2 vokal kawan baik:</p>
+        <div id="letter-container"></div>
+        <div id="message"></div>
+    </div>
+    <div id="end-ui" class="hidden">
+        <h1>TAHNIAH, ANDA PINTAR!</h1>
+        <h2 id="final-score"></h2>
+        <button class="btn-main" onclick="location.reload()">MAIN SEMULA</button>
+    </div>
+</div>
+
+<script>
+    /* CARA TAMBAH PERKATAAN BARU:
+       Tambah objek baru dalam array 'levelData' dengan format:
+       { letters: ["H", "U", "R", "U", "F"], diftong: [indeks_vokal1, indeks_vokal2] }
+    */
+    const levelData = [
+        { letters: ["S", "A", "L", "A", "I"], diftong: [3, 4] },
+        { letters: ["P", "U", "L", "A", "U"], diftong: [3, 4] },
+        { letters: ["A", "M", "B", "O", "I"], diftong: [3, 4] },
+        { letters: ["T", "U", "P", "A", "I"], diftong: [3, 4] }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+    let clickedIndices = [];
+
+    function loadLevel() {
+        if (currentIdx >= levelData.length) {
+            document.getElementById('game-ui').classList.add('hidden');
+            document.getElementById('end-ui').classList.remove('hidden');
+            document.getElementById('final-score').innerText = "Skor Akhir: " + score;
+            return;
+        }
+
+        clickedIndices = [];
+        const container = document.getElementById('letter-container');
+        container.innerHTML = "";
+        const level = levelData[currentIdx];
+
+        level.letters.forEach((char, index) => {
+            let btn = document.createElement('div');
+            btn.className = 'letter-btn';
+            btn.innerText = char;
+            btn.onclick = () => handleLetterClick(index, btn, level.diftong);
+            container.appendChild(btn);
+        });
+    }
+
+    function handleLetterClick(index, btn, diftong) {
+        if (clickedIndices.includes(index)) return;
+
+        clickedIndices.push(index);
+        btn.classList.add('selected');
+
+        if (clickedIndices.length === 2) {
+            let sortedClicked = [...clickedIndices].sort((a, b) => a - b);
+            if (sortedClicked[0] === diftong[0] && sortedClicked[1] === diftong[1]) {
+                score += 10;
+                document.getElementById('score').innerText = "SKOR: " + score;
+                document.getElementById('message').innerText = "Pandai!";
+                document.getElementById('message').style.color = "#2e7d32";
+                setTimeout(() => { currentIdx++; loadLevel(); }, 1000);
+            } else {
+                document.getElementById('message').innerText = "Ops, cuba lagi!";
+                document.getElementById('message').style.color = "#d32f2f";
+                document.querySelectorAll('.letter-btn').forEach(b => b.classList.add('shake'));
+                setTimeout(() => {
+                    clickedIndices = [];
+                    document.querySelectorAll('.letter-btn').forEach(b => {
+                        b.classList.remove('selected', 'shake');
+                    });
+                }, 500);
+            }
+        }
+    }
+
+    loadLevel();
+</script>
+
+</body>
+</html>

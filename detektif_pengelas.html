@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <title>Detektif Pengelas</title>
+    <style>
+        body { background-color: #f0f9ff; font-family: 'Comic Sans MS', cursive; padding: 20px; }
+        h1 { text-align: center; color: #1e40af; }
+        #instruction { text-align: center; font-size: 22px; color: #374151; margin-bottom: 15px; background: #dbeafe; padding: 10px; border-radius: 15px; }
+        #score-board { font-size: 28px; font-weight: bold; color: #1e3a8a; text-align: right; margin-bottom: 20px; }
+        
+        /* Bahagian Kad Perkataan */
+        #word-pool { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin-bottom: 40px; min-height: 80px; }
+        .word-card { background: white; padding: 15px 25px; border-radius: 20px; border: 4px solid #93c5fd; cursor: pointer; font-size: 24px; transition: 0.3s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .selected { border-color: #f59e0b !important; background: #fffbeb !important; transform: scale(1.1); }
+        
+        /* Bahagian Kategori */
+        #categories { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .cat-box { padding: 20px; border-radius: 25px; min-height: 200px; text-align: center; border: 4px dashed #60a5fa; transition: 0.3s; }
+        .cat-title { font-size: 24px; font-weight: bold; margin-bottom: 15px; }
+        
+        #cat-vokal { background-color: #fef3c7; }
+        #cat-suku { background-color: #d1fae5; }
+        #cat-digraf { background-color: #dbeafe; }
+        #cat-diftong { background-color: #fce7f3; }
+        
+        .highlight-hint { border-style: solid !important; border-width: 6px !important; transform: scale(1.05); }
+        
+        #feedback { text-align: center; font-size: 24px; font-weight: bold; height: 40px; margin-bottom: 10px; }
+        .shake-error { animation: shake 0.4s; border-color: #ef4444 !important; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+        
+        .hidden { display: none; }
+        .btn-restart { padding: 20px 40px; background: #3b82f6; color: white; border: none; border-radius: 15px; font-size: 24px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<h1>Detektif Pengelas</h1>
+<div id="instruction">Arahan: Klik pada perkataan, kemudian klik pada kotak kategori yang betul!</div>
+<div id="feedback"></div>
+
+<div id="game-container">
+    <div id="score-board">SKOR: 0</div>
+    <div id="word-pool"></div>
+    <div id="categories">
+        <div class="cat-box" id="cat-vokal" onclick="dropWord('Vokal', 'cat-vokal')"><div class="cat-title">VOKAL</div></div>
+        <div class="cat-box" id="cat-suku" onclick="dropWord('Suku Kata', 'cat-suku')"><div class="cat-title">SUKU KATA</div></div>
+        <div class="cat-box" id="cat-digraf" onclick="dropWord('Digraf', 'cat-digraf')"><div class="cat-title">DIGRAF</div></div>
+        <div class="cat-box" id="cat-diftong" onclick="dropWord('Diftong', 'cat-diftong')"><div class="cat-title">DIFTONG</div></div>
+    </div>
+</div>
+
+<div id="result-screen" class="hidden" style="text-align:center; padding:50px;">
+    <h1>TAHNIAH, ANDA DETEKTIF HEBAT!</h1>
+    <button class="btn-restart" onclick="location.reload()">MAIN SEMULA</button>
+</div>
+
+<script>
+    const items = [
+        { word: "Buku", cat: "Vokal" }, { word: "Bola", cat: "Vokal" }, { word: "Kuda", cat: "Vokal" }, { word: "Meja", cat: "Vokal" },
+        { word: "Emas", cat: "Suku Kata" }, { word: "Buaya", cat: "Suku Kata" }, { word: "Matahari", cat: "Suku Kata" }, { word: "Mainan", cat: "Suku Kata" },
+        { word: "Syarat", cat: "Digraf" }, { word: "Nyanyi", cat: "Digraf" }, { word: "Khabar", cat: "Digraf" }, { word: "Maghrib", cat: "Digraf" },
+        { word: "Pantai", cat: "Diftong" }, { word: "Pulau", cat: "Diftong" }, { word: "Amboi", cat: "Diftong" }, { word: "Tupai", cat: "Diftong" }
+    ];
+
+    let score = 0;
+    let selectedWord = null;
+
+    const pool = document.getElementById('word-pool');
+    
+    // Shuffle & Render Kad
+    items.sort(() => Math.random() - 0.5).forEach(item => {
+        let div = document.createElement('div');
+        div.className = 'word-card';
+        div.innerText = item.word;
+        div.onclick = function() {
+            document.querySelectorAll('.word-card').forEach(c => c.classList.remove('selected'));
+            document.querySelectorAll('.cat-box').forEach(c => c.classList.remove('highlight-hint'));
+            
+            this.classList.add('selected');
+            selectedWord = item;
+            
+            const targetId = getCatId(item.cat);
+            document.getElementById(targetId).classList.add('highlight-hint');
+            
+            document.getElementById('feedback').innerText = "Bagus! Sekarang klik kotak " + item.cat.toUpperCase();
+            document.getElementById('feedback').style.color = "#3b82f6";
+        };
+        pool.appendChild(div);
+    });
+
+    function getCatId(catName) {
+        if(catName === "Vokal") return 'cat-vokal';
+        if(catName === "Suku Kata") return 'cat-suku';
+        if(catName === "Digraf") return 'cat-digraf';
+        if(catName === "Diftong") return 'cat-diftong';
+    }
+
+    function dropWord(category, elementId) {
+        if (!selectedWord) {
+            document.getElementById('feedback').innerText = "Sila klik perkataan dahulu!";
+            return;
+        }
+
+        if (selectedWord.cat === category) {
+            score += 10;
+            document.getElementById('score-board').innerText = "SKOR: " + score;
+            
+            let box = document.getElementById(elementId);
+            let p = document.createElement('div');
+            p.innerText = selectedWord.word;
+            p.style.cssText = "font-size:18px; margin:5px; padding:5px; background:white; border-radius:8px;";
+            box.appendChild(p);
+            
+            document.querySelector('.selected').remove();
+            selectedWord = null;
+            document.getElementById('feedback').innerText = "Betul! Pandai!";
+            document.getElementById('feedback').style.color = "#059669";
+            document.querySelectorAll('.cat-box').forEach(c => c.classList.remove('highlight-hint'));
+            
+            if (document.querySelectorAll('.word-card').length === 0) {
+                document.getElementById('game-container').style.display = 'none';
+                document.getElementById('instruction').style.display = 'none';
+                document.getElementById('feedback').style.display = 'none';
+                document.getElementById('result-screen').classList.remove('hidden');
+            }
+        } else {
+            document.getElementById('feedback').innerText = "Ops, bukan di sini! Cuba lagi.";
+            document.getElementById('feedback').style.color = "#dc2626";
+            document.querySelector('.selected').classList.add('shake-error');
+            setTimeout(() => document.querySelector('.selected').classList.remove('shake-error'), 500);
+        }
+    }
+</script>
+
+</body>
+</html>

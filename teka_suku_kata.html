@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <title>Teka Suku Kata Ceria</title>
+    <style>
+        /* CSS: Latar belakang hutan kartun & susun atur kotak */
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #e0f7fa;
+            background-size: cover;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+
+        #game-box {
+            background-color: rgba(255, 255, 255, 0.9);
+            width: 80%;
+            padding: 40px;
+            border-radius: 30px;
+            border: 8px solid #84cc16;
+            text-align: center;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        #score { font-size: 28px; font-weight: bold; color: #166534; text-align: right; margin-bottom: 20px; }
+
+        .btn { padding: 20px 40px; margin: 15px; font-size: 24px; border-radius: 20px; border: none; cursor: pointer; transition: 0.3s; font-weight: bold; }
+        .pilihan { background: #38bdf8; color: white; width: 300px; }
+        .pilihan:hover { background: #0ea5e9; }
+        #audio-btn { background: #fbbf24; color: #78350f; font-size: 26px; }
+
+        .shake { animation: shake 0.3s; background: #ef4444 !important; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+        
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="game-box">
+    <div id="score">SKOR: 0</div>
+    <div id="game-ui">
+        <h1 id="word-title" style="font-size: 40px; color: #15803d;">Jom Teka!</h1>
+        <button id="audio-btn" class="btn" onclick="playAudio()">🔊 Dengar Suara</button>
+        <div id="options" style="margin-top: 30px;"></div>
+        <p id="message" style="font-size: 30px; height: 40px; font-weight: bold;"></p>
+    </div>
+    <div id="end-ui" class="hidden">
+        <h1 style="font-size: 50px; color: #15803d;">TAHNIAH, ANDA HEBAT!</h1>
+        <h2 id="final-score" style="font-size: 40px;"></h2>
+        <button class="btn" style="background:#84cc16; color:white;" onclick="location.reload()">MAIN SEMULA</button>
+    </div>
+</div>
+
+<script>
+    // ==============================================================================
+    // // MASUKKAN FAIL AUDIO DI SINI
+    // // Pastikan fail audio (.mp3) berada dalam folder yang sama dengan fail HTML ini.
+    // ==============================================================================
+    const audioFiles = {
+        "Emas": "emas.mp3",
+        "Buaya": "buaya.mp3",
+        "Matahari": "matahari.mp3",
+        "Mainan": "mainan.mp3"
+    };
+    // ==============================================================================
+
+    const data = [
+        { word: "Emas", correct: "E-mas", options: ["Em-as", "E-mas"] },
+        { word: "Buaya", correct: "Bu-a-ya", options: ["Bu-a-ya", "Buay-a"] },
+        { word: "Matahari", correct: "Ma-ta-ha-ri", options: ["Ma-ta-ha-ri", "Mat-a-hari"] },
+        { word: "Mainan", correct: "Ma-i-nan", options: ["Main-an", "Ma-i-nan"] }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+
+    function playAudio() {
+        let audio = new Audio(audioFiles[data[currentIdx].word]);
+        audio.play().catch(e => alert("Sila pastikan fail audio tersedia dalam folder!"));
+    }
+
+    function loadQuestion() {
+        if (currentIdx >= data.length) {
+            document.getElementById('game-ui').classList.add('hidden');
+            document.getElementById('end-ui').classList.remove('hidden');
+            document.getElementById('final-score').innerText = "SKOR AKHIR: " + score;
+            return;
+        }
+        document.getElementById('word-title').innerText = "Perkataan: " + data[currentIdx].word;
+        let optionsDiv = document.getElementById('options');
+        optionsDiv.innerHTML = "";
+        data[currentIdx].options.forEach(opt => {
+            let btn = document.createElement('button');
+            btn.className = 'btn pilihan';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(opt, btn);
+            optionsDiv.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(ans, btn) {
+        if (ans === data[currentIdx].correct) {
+            score += 10;
+            document.getElementById('score').innerText = "SKOR: " + score;
+            document.getElementById('message').innerText = "Pandai!";
+            document.getElementById('message').style.color = "#16a34a";
+            setTimeout(() => { currentIdx++; loadQuestion(); }, 1000);
+        } else {
+            btn.classList.add('shake');
+            document.getElementById('message').innerText = "Ops, cuba lagi!";
+            document.getElementById('message').style.color = "#dc2626";
+            setTimeout(() => btn.classList.remove('shake'), 300);
+        }
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
